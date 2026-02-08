@@ -15,7 +15,7 @@ public class StreamSTTService {
 
     public void init() {
         initialized = true;
-        this.sttService = new SVTTVosk();
+        this.sttService = new SVTTWhisper();
         this.initialized = this.sttService.init(SVTTConfigManager.getData().model());
     }
 
