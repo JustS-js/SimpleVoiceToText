@@ -1,12 +1,12 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.example.voicechatmod.mixin",
+  "package": "com.svtt.voicechatmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
   ],
   "client": [
-    "ExampleMixin"
+    "justs_js.svtt.voicechatmod.mixin.ExampleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

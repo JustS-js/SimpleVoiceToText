@@ -1,29 +1,28 @@
 {
   "schemaVersion": 1,
-  "id": "example_mod",
+  "id": "svtt",
   "version": "${version}",
-  "name": "Example Mod",
-  "description": "A Simple Voice Chat API mod example",
+  "name": "Simple Voice To Text",
+  "description": "An addon for Simple Voice Chat to convert speech to text",
   "authors": [
-    "Example Author"
+    "Just_S"
   ],
   "contact": {
-    "homepage": "https://example.com/",
-    "sources": "https://github.com/henkelmax/voicechat-api-fabric"
+    "sources": "https://github.com/JustS-js/SimpleVoiceToText"
   },
   "license": "MIT",
-  "icon": "assets/example_mod/icon.png",
+  "icon": "assets/svtt/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "com.example.voicechatmod.ExampleMod"
+    "server": [
+      "justs_js.svtt.SVTTMod"
     ],
     "voicechat": [
-      "com.example.voicechatmod.ExampleVoicechatPlugin"
+      "justs_js.svtt.SVTTVoicechatPlugin"
     ]
   },
   "mixins": [
-    "example_mod.mixins.json"
+    "svtt.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",

@@ -1,6 +1,6 @@
-package com.example.voicechatmod.mixin;
+package justs_js.svtt.mixin;
 
-import com.example.voicechatmod.ExampleMod;
+import justs_js.svtt.SVTTMod;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,7 +12,7 @@ public class ExampleMixin {
 
     @Inject(at = @At("HEAD"), method = "init")
     private void init(CallbackInfo info) {
-        ExampleMod.LOGGER.info("Example mixin");
+        SVTTMod.LOGGER.info("Example mixin");
     }
 
 }
