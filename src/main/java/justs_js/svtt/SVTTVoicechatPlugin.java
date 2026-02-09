@@ -5,7 +5,6 @@ import de.maxhenkel.voicechat.api.VoicechatConnection;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.events.*;
-import de.maxhenkel.voicechat.api.opus.OpusDecoder;
 import justs_js.svtt.audio.StreamSTTService;
 import net.minecraft.network.chat.Component;
 
@@ -61,16 +60,6 @@ public class SVTTVoicechatPlugin implements VoicechatPlugin {
     }
 
     private void onPlayerConnect(PlayerConnectedEvent playerConnectedEvent) {
-        StreamSTTService.StreamSTTSession session = SVTTMod.service.createUserSession(
-                playerConnectedEvent.getConnection().getPlayer().getUuid()
-        );
-        session.addCallback(
-                (uuid, text) -> {
-                    SVTTMod.MC.execute(() ->{
-                        SVTTMod.MC.getPlayerList().getPlayer(uuid).sendSystemMessage(Component.literal(text));
-                    });
-                }
-        );
         SVTTMod.service.startForUser(
                 playerConnectedEvent.getConnection().getPlayer().getUuid()
         );
@@ -92,14 +81,9 @@ public class SVTTVoicechatPlugin implements VoicechatPlugin {
             return;
         }
 
-        if (decoder == null) {
-            decoder = event.getVoicechat().createDecoder();
-        }
-        decoder.resetState();
-
         SVTTMod.service.addAudioForUser(
                 event.getSenderConnection().getPlayer().getUuid(),
-                decoder.decode(event.getPacket().getOpusEncodedData())
+                event.getPacket().getOpusEncodedData()
         );
     }
 
