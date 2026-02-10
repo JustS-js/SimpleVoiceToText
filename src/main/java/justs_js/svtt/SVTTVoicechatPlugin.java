@@ -3,19 +3,10 @@ package justs_js.svtt;
 import de.maxhenkel.voicechat.api.VoicechatApi;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
-import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.events.*;
-import justs_js.svtt.audio.StreamSTTService;
-import net.minecraft.network.chat.Component;
-
-import javax.annotation.Nullable;
 
 public class SVTTVoicechatPlugin implements VoicechatPlugin {
     public static VoicechatApi voicechatApi;
-    @Nullable
-    public static VoicechatServerApi voicechatServerApi;
-    @Nullable
-    private OpusDecoder decoder;
 
     /**
      * @return the unique ID for this voice chat plugin
@@ -44,9 +35,6 @@ public class SVTTVoicechatPlugin implements VoicechatPlugin {
     @Override
     public void registerEvents(EventRegistration registration) {
         registration.registerEvent(
-                VoicechatServerStartedEvent.class, this::onServerStarted
-        );
-        registration.registerEvent(
                 MicrophonePacketEvent.class, this::onMicPacket
         );
 
@@ -69,10 +57,6 @@ public class SVTTVoicechatPlugin implements VoicechatPlugin {
         SVTTMod.service.stopForUser(
                 playerConnectedEvent.getPlayerUuid()
         );
-    }
-
-    private void onServerStarted(VoicechatServerStartedEvent event) {
-        voicechatServerApi = event.getVoicechat();
     }
 
     private void onMicPacket(MicrophonePacketEvent event) {
