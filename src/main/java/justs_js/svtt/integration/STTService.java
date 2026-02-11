@@ -1,17 +1,19 @@
 package justs_js.svtt.integration;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import justs_js.integrationapi.api.ApiConfig;
 import justs_js.integrationapi.api.ApiIntegration;
+import justs_js.svtt.SVTTMod;
 import justs_js.svtt.integration.event.STTEvent;
 import justs_js.svtt.integration.event.STTServiceUserTranscriptionEvent;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.URI;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 public class STTService extends ApiIntegration<STTEvent> {
@@ -51,27 +53,26 @@ public class STTService extends ApiIntegration<STTEvent> {
     }
 
     public void addAudioForUser(UUID userId, byte[] data) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("type", "mic");
-        jsonObject.addProperty("userId", userId.toString());
-        JsonArray jsonArray = new JsonArray(data.length);
-        for (byte datum : data) {
-            jsonArray.add(datum & 0xFF);
-        }
-        jsonObject.add("pcm", jsonArray);
+        byte[] uuidBytes = userId.toString().getBytes(StandardCharsets.UTF_8);
+        ByteBuffer buffer = ByteBuffer.allocate(uuidBytes.length + data.length);
+        buffer.put(uuidBytes);
+        buffer.put(data);
+        buffer.flip();
         try {
-            this.webSocketClient.send(jsonObject.toString());
+            this.webSocketClient.send(buffer);
         } catch (Exception e) {
             this.getConfig().getErrorHandler().onError(e, this.getContext());
         }
     }
 
     private void handleUserLifecycle(UUID userId, boolean online) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("type", (online) ? "connect" : "disconnect");
-        jsonObject.addProperty("userId", userId.toString());
+        byte[] uuidBytes = userId.toString().getBytes(StandardCharsets.UTF_8);
+        ByteBuffer buffer = ByteBuffer.allocate(uuidBytes.length + 1);
+        buffer.put(uuidBytes);
+        buffer.put((online)?(byte) 1:(byte) 0);
+        buffer.flip();
         try {
-            this.webSocketClient.send(jsonObject.toString());
+            this.webSocketClient.send(buffer);
         } catch (Exception e) {
             this.getConfig().getErrorHandler().onError(e, this.getContext());
         }
@@ -107,10 +108,11 @@ public class STTService extends ApiIntegration<STTEvent> {
         private void handleMessage(String jsonMessage) {
             try {
                 JsonObject message = JsonParser.parseString(jsonMessage).getAsJsonObject();
+                SVTTMod.LOGGER.info("Got message: {}", message.toString());
                 String type = message.get("type").getAsString();
                 if (type.equals("transcription")) {
                     UUID userId = UUID.fromString(message.get("userId").getAsString());
-                    String transcription = message.get("transcription").getAsString();
+                    String transcription = message.get("result").getAsString();
                     STTService.this.handleTranscription(userId, transcription);
                 }
             } catch (Exception var7) {

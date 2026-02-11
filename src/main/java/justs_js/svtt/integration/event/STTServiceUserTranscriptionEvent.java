@@ -12,7 +12,7 @@ public class STTServiceUserTranscriptionEvent extends STTEvent {
     public STTServiceUserTranscriptionEvent(String eventId, String apiName, JsonObject rawData) {
         super(eventId, apiName, rawData);
         this.userId = UUID.fromString(rawData.get("user_id").getAsString());
-        this.transcription = rawData.get("result").getAsString();
+        this.transcription = rawData.get("transcription").getAsString();
     }
 
     public UUID getUserId() {
