@@ -4,6 +4,7 @@ import de.maxhenkel.voicechat.api.VoicechatApi;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.events.*;
+import net.minecraft.server.level.ServerPlayer;
 
 public class SVTTVoicechatPlugin implements VoicechatPlugin {
     public static VoicechatApi voicechatApi;
@@ -24,7 +25,7 @@ public class SVTTVoicechatPlugin implements VoicechatPlugin {
     @Override
     public void initialize(VoicechatApi api) {
         voicechatApi = api;
-        SVTTMod.LOGGER.info("Simple VoiceTo Text plugin initialized!");
+        SVTTMod.LOGGER.info("Simple Voice To Text plugin initialized!");
     }
 
     /**

@@ -7,7 +7,7 @@ import justs_js.svtt.config.SVTTConfigManager;
 import justs_js.svtt.integration.STTEventTypes;
 import justs_js.svtt.integration.STTService;
 import justs_js.svtt.integration.event.STTServiceUserTranscriptionEvent;
-import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
-public class SVTTMod implements DedicatedServerModInitializer {
+public class SVTTMod implements ModInitializer {
 
 	public static final String MOD_ID = "svtt";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
@@ -25,8 +25,18 @@ public class SVTTMod implements DedicatedServerModInitializer {
 	public static STTService service;
 
 	@Override
-	public void onInitializeServer() {
-		ServerLifecycleEvents.SERVER_STARTED.register( minecraftServer -> MC = minecraftServer);
+	public void onInitialize() {
+		ServerLifecycleEvents.SERVER_STARTED.register( minecraftServer -> {
+			MC = minecraftServer;
+			SVTTMod.service.start();
+			for (ServerPlayer player : SVTTMod.MC.getPlayerList().getPlayers()) {
+				SVTTMod.service.startForUser(player.getUUID());
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register( minecraftServer -> {
+			MC = null;
+			SVTTMod.service.stop();
+		});
 		SVTTConfigManager.loadOrCreate();
 
 		ApiConfig.Builder configBuilder = new ApiConfig.Builder();
@@ -58,10 +68,6 @@ public class SVTTMod implements DedicatedServerModInitializer {
                     ));
 				}
 		);
-
-		service.start();
-
-		ServerLifecycleEvents.SERVER_STOPPING.register((e) -> service.stop());
 		LOGGER.info("Simple Voice To Text initialized successfully.");
 	}
 }

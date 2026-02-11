@@ -14,7 +14,7 @@
   "icon": "assets/svtt/icon.png",
   "environment": "*",
   "entrypoints": {
-    "server": [
+    "main": [
       "justs_js.svtt.SVTTMod"
     ],
     "voicechat": [
